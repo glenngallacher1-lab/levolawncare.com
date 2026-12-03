@@ -45,53 +45,67 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
   </div>
 </header>
 <main id="main">
-  <section class="hero page-hero">
-    <div class="hero-bg"><img src="assets/img/forest.jpg" alt="" fetchpriority="high"></div>
-    <div class="container">
-      <p class="eyebrow rise" style="--i:0">Services</p>
-      <h1 class="rise" style="--i:1">Let us <span class="accent">handle it.</span></h1>
-      <p class="hero-lead rise" style="--i:2">Levo Lawn Care aims to simplify your life with high-quality services all year long.</p>
-      <div class="hero-actions rise" style="--i:3"><a class="btn " href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Schedule Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <!-- Scroll-driven mountain journey: meadow = Lawn Care, lake & aspens = Landscape Maintenance, peaks = Snow Removal.
+       To change the photo, replace assets/img/mountain-journey.jpg (keep the same portrait framing).
+       Photo: Simon Goetz on Unsplash (unsplash.com/photos/dw43Xg715Q4), free to use under the Unsplash License. -->
+  <section class="journey" data-journey aria-label="Our services">
+    <span class="journey-anchor" id="lawn-care" style="top:108vh"></span>
+    <span class="journey-anchor" id="landscape" style="top:216vh"></span>
+    <span class="journey-anchor" id="snow-removal" style="top:340vh"></span>
+    <div class="journey-sticky">
+      <div class="journey-bg" aria-hidden="true"></div>
+      <img class="journey-img" src="assets/img/mountain-journey.jpg" alt="A wildflower meadow leading to a lake, aspen groves and the Maroon Bells peaks" width="2400" height="3598" fetchpriority="high">
+      <canvas class="journey-gl" aria-hidden="true"></canvas>
+      <div class="journey-shade"></div>
+
+      <div class="journey-panel journey-intro is-active" data-stage="0">
+        <p class="eyebrow rise" style="--i:0">Services</p>
+        <h1 class="rise" style="--i:1">Let us <span class="accent">handle it.</span></h1>
+        <p class="hero-lead rise" style="--i:2">Levo Lawn Care aims to simplify your life with high-quality services all year long.</p>
+      </div>
+
+      <article class="journey-panel" data-stage="1">
+        <div class="journey-card">
+          <p class="eyebrow">On the ground</p>
+          <h2>Lawn Care</h2>
+          <p>Mowing, trimming, and fertilization</p>
+          <ul class="svc-tags"><li>Mowing</li><li>Trimming</li><li>Fertilization</li></ul>
+          <a class="btn" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Get a Quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+
+      <article class="journey-panel" data-stage="2">
+        <div class="journey-card">
+          <p class="eyebrow">By the water &amp; aspens</p>
+          <h2>Landscape Maintenance</h2>
+          <p>Got a project that could use a little help? Give us a call and we will give you a quote.</p>
+          <a class="btn" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Get a Quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+
+      <article class="journey-panel" data-stage="3">
+        <div class="journey-card">
+          <p class="eyebrow">Up at the peaks</p>
+          <h2>Snow Removal</h2>
+          <p>Residential and commercial</p>
+          <ul class="svc-tags"><li>Residential</li><li>Commercial</li></ul>
+          <a class="btn" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Get a Quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+
+      <nav class="journey-trail" aria-label="Service stops">
+        <div class="trail-line"><div class="trail-fill"></div></div>
+        <div class="trail-mower" aria-hidden="true"></div>
+        <a class="trail-stop" href="#snow-removal" data-stop="3" style="top:0%"><span>Snow Removal</span></a>
+        <a class="trail-stop" href="#landscape" data-stop="2" style="top:50%"><span>Landscape</span></a>
+        <a class="trail-stop" href="#lawn-care" data-stop="1" style="top:100%"><span>Lawn Care</span></a>
+      </nav>
+
     </div>
     <div class="grass-edge"></div>
   </section>
 
-  <section class="section">
-    <div class="container svc-list">
-
-      <article class="svc" id="lawn-care">
-        <div class="svc-media reveal"><img src="assets/img/mowing-path.jpg" alt="Freshly mowed stripe through tall grass" loading="lazy"></div>
-        <div class="reveal" style="--i:1">
-          <h2>Lawn Care</h2>
-          <p>Mowing, trimming, and fertilization</p>
-          <ul class="svc-tags"><li>Mowing</li><li>Trimming</li><li>Fertilization</li></ul>
-          <a class="btn btn--dark" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Get a Quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-      </article>
-
-      <article class="svc" id="snow-removal">
-        <div class="svc-media reveal"><img src="assets/img/snow-removal.jpg" alt="Clearing a driveway with a snow blower at sunrise" loading="lazy"></div>
-        <div class="reveal" style="--i:1">
-          <h2>Snow Removal</h2>
-          <p>Residential and commercial</p>
-          <ul class="svc-tags"><li>Residential</li><li>Commercial</li></ul>
-          <a class="btn btn--dark" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Get a Quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-      </article>
-
-      <article class="svc" id="landscape">
-        <div class="svc-media reveal"><img src="assets/img/lawn-stripes.jpg" alt="Striped, freshly cut lawn" loading="lazy"></div>
-        <div class="reveal" style="--i:1">
-          <h2>Landscape Maintenance</h2>
-          <p>Got a project that could use a little help? Give us a call and we will give you a quote.</p>
-          
-          <a class="btn btn--dark" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Get a Quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-<section class="section" style="padding-top:0">
+<section class="section">
   <div class="container">
     <div class="cta-band reveal">
       <img src="assets/img/lawn-stripes.jpg" alt="" loading="lazy">

@@ -462,3 +462,114 @@ html.t-built::after { display: none; }
 /* grass-tip edge (mask) */
 .grass-edge { background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2046%20L0%2034%20L6%2036%20L7%2035%20L14%2030%20L16%2036%20L23%2026%20L25%2037%20L31%2020%20L34%2037%20L37%2011%20L43%2035%20L50%2015%20L52%2034%20L57%2015%20L61%2038%20L63%2012%20L70%2036%20L77%208%20L79%2037%20L87%2019%20L88%2038%20L92%2025%20L97%2037%20L99%2026%20L106%2035%20L109%2023%20L115%2038%20L122%2019%20L124%2038%20L127%2034%20L133%2036%20L137%2021%20L142%2035%20L143%209%20L151%2035%20L157%2026%20L160%2038%20L162%2021%20L169%2036%20L173%2027%20L178%2036%20L183%2026%20L187%2036%20L195%2029%20L196%2036%20L202%2010%20L205%2037%20L210%2021%20L214%2037%20L218%208%20L223%2037%20L229%2028%20L232%2035%20L236%2026%20L241%2037%20L243%2010%20L250%2037%20L254%2034%20L259%2035%20L268%2034%20L268%2035%20L270%2017%20L277%2036%20L279%2018%20L286%2038%20L294%209%20L295%2038%20L302%209%20L304%2035%20L307%2036%20L313%2034%20L319%2036%20L322%2035%20L327%2014%20L331%2037%20L339%2029%20L340%2035%20L348%2025%20L349%2034%20L350%2021%20L358%2038%20L366%2017%20L367%2034%20L370%209%20L376%2038%20L382%2019%20L385%2035%20L388%2029%20L394%2036%20L401%2034%20L403%2037%20L408%2015%20L412%2034%20L420%2033%20L421%2035%20L429%2015%20L430%2034%20L438%2010%20L439%2038%20L446%207%20L448%2036%20L455%2029%20L457%2038%20L460%2024%20L466%2036%20L471%209%20L475%2035%20L482%2017%20L484%2035%20L488%2014%20L493%2035%20L502%2027%20L502%2038%20L510%2017%20L511%2038%20L517%2030%20L520%2035%20L525%2021%20L529%2037%20L534%208%20L538%2035%20L540%2023%20L547%2037%20L552%2020%20L556%2036%20L560%2013%20L565%2037%20L568%2035%20L574%2036%20L581%2030%20L583%2035%20L589%2029%20L592%2036%20L599%2034%20L601%2037%20L609%209%20L610%2037%20L611%207%20L619%2037%20L626%2018%20L628%2038%20L630%2035%20L637%2034%20L639%2033%20L646%2034%20L655%2018%20L655%2035%20L658%2032%20L664%2037%20L669%2029%20L673%2038%20L679%2023%20L682%2037%20L686%2024%20L691%2034%20L698%2029%20L700%2038%20L708%2031%20L709%2036%20L712%2032%20L718%2036%20L720%2031%20L727%2035%20L732%2017%20L736%2036%20L738%206%20L745%2036%20L746%2027%20L754%2034%20L756%2024%20L763%2035%20L770%208%20L772%2037%20L780%2023%20L781%2038%20L787%2012%20L790%2036%20L794%2026%20L799%2036%20L805%2021%20L808%2037%20L814%2016%20L817%2037%20L825%209%20L826%2038%20L831%2023%20L835%2038%20L839%207%20L844%2034%20L852%2026%20L853%2037%20L862%2014%20L862%2037%20L865%2030%20L871%2037%20L879%2033%20L880%2037%20L887%2017%20L889%2036%20L897%2023%20L898%2036%20L901%2010%20L907%2037%20L911%2023%20L916%2035%20L919%2018%20L925%2038%20L929%2011%20L934%2037%20L936%2010%20L943%2035%20L944%208%20L952%2035%20L953%2024%20L961%2037%20L963%209%20L970%2035%20L977%208%20L979%2035%20L985%2032%20L988%2034%20L994%2012%20L997%2037%20L1001%2032%20L1006%2037%20L1011%207%20L1015%2036%20L1022%2013%20L1024%2037%20L1026%2018%20L1033%2034%20L1036%2018%20L1042%2036%20L1045%2028%20L1051%2036%20L1059%2017%20L1060%2035%20L1061%209%20L1069%2037%20L1076%2024%20L1078%2037%20L1080%2012%20L1087%2038%20L1095%2021%20L1096%2036%20L1103%2010%20L1105%2037%20L1113%209%20L1114%2035%20L1116%2014%20L1123%2035%20L1132%208%20L1132%2034%20L1135%2034%20L1141%2038%20L1150%2010%20L1150%2035%20L1151%2030%20L1159%2036%20L1161%2019%20L1168%2035%20L1171%2022%20L1177%2034%20L1179%2035%20L1186%2037%20L1193%2022%20L1195%2037%20L1202%2021%20L1204%2036%20L1213%2018%20L1213%2037%20L1220%207%20L1222%2036%20L1224%2012%20L1231%2034%20L1237%2014%20L1240%2036%20L1244%2020%20L1249%2036%20L1251%2032%20L1258%2034%20L1262%2025%20L1267%2035%20L1269%2017%20L1276%2034%20L1284%2036%20L1285%2037%20L1292%2035%20L1294%2035%20L1302%2024%20L1303%2037%20L1312%2036%20L1312%2035%20L1316%2017%20L1321%2034%20L1328%2031%20L1330%2037%20L1338%2029%20L1339%2037%20L1344%2026%20L1348%2035%20L1356%2028%20L1357%2037%20L1362%2016%20L1366%2037%20L1374%2011%20L1375%2037%20L1382%207%20L1384%2035%20L1388%2015%20L1393%2037%20L1401%2031%20L1402%2037%20L1407%2012%20L1411%2037%20L1412%2011%20L1420%2035%20L1421%2030%20L1429%2036%20L1435%2012%20L1438%2037%20L1440%2034%20L1440%2046%20Z%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%2046%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2046%20L0%2034%20L6%2036%20L7%2035%20L14%2030%20L16%2036%20L23%2026%20L25%2037%20L31%2020%20L34%2037%20L37%2011%20L43%2035%20L50%2015%20L52%2034%20L57%2015%20L61%2038%20L63%2012%20L70%2036%20L77%208%20L79%2037%20L87%2019%20L88%2038%20L92%2025%20L97%2037%20L99%2026%20L106%2035%20L109%2023%20L115%2038%20L122%2019%20L124%2038%20L127%2034%20L133%2036%20L137%2021%20L142%2035%20L143%209%20L151%2035%20L157%2026%20L160%2038%20L162%2021%20L169%2036%20L173%2027%20L178%2036%20L183%2026%20L187%2036%20L195%2029%20L196%2036%20L202%2010%20L205%2037%20L210%2021%20L214%2037%20L218%208%20L223%2037%20L229%2028%20L232%2035%20L236%2026%20L241%2037%20L243%2010%20L250%2037%20L254%2034%20L259%2035%20L268%2034%20L268%2035%20L270%2017%20L277%2036%20L279%2018%20L286%2038%20L294%209%20L295%2038%20L302%209%20L304%2035%20L307%2036%20L313%2034%20L319%2036%20L322%2035%20L327%2014%20L331%2037%20L339%2029%20L340%2035%20L348%2025%20L349%2034%20L350%2021%20L358%2038%20L366%2017%20L367%2034%20L370%209%20L376%2038%20L382%2019%20L385%2035%20L388%2029%20L394%2036%20L401%2034%20L403%2037%20L408%2015%20L412%2034%20L420%2033%20L421%2035%20L429%2015%20L430%2034%20L438%2010%20L439%2038%20L446%207%20L448%2036%20L455%2029%20L457%2038%20L460%2024%20L466%2036%20L471%209%20L475%2035%20L482%2017%20L484%2035%20L488%2014%20L493%2035%20L502%2027%20L502%2038%20L510%2017%20L511%2038%20L517%2030%20L520%2035%20L525%2021%20L529%2037%20L534%208%20L538%2035%20L540%2023%20L547%2037%20L552%2020%20L556%2036%20L560%2013%20L565%2037%20L568%2035%20L574%2036%20L581%2030%20L583%2035%20L589%2029%20L592%2036%20L599%2034%20L601%2037%20L609%209%20L610%2037%20L611%207%20L619%2037%20L626%2018%20L628%2038%20L630%2035%20L637%2034%20L639%2033%20L646%2034%20L655%2018%20L655%2035%20L658%2032%20L664%2037%20L669%2029%20L673%2038%20L679%2023%20L682%2037%20L686%2024%20L691%2034%20L698%2029%20L700%2038%20L708%2031%20L709%2036%20L712%2032%20L718%2036%20L720%2031%20L727%2035%20L732%2017%20L736%2036%20L738%206%20L745%2036%20L746%2027%20L754%2034%20L756%2024%20L763%2035%20L770%208%20L772%2037%20L780%2023%20L781%2038%20L787%2012%20L790%2036%20L794%2026%20L799%2036%20L805%2021%20L808%2037%20L814%2016%20L817%2037%20L825%209%20L826%2038%20L831%2023%20L835%2038%20L839%207%20L844%2034%20L852%2026%20L853%2037%20L862%2014%20L862%2037%20L865%2030%20L871%2037%20L879%2033%20L880%2037%20L887%2017%20L889%2036%20L897%2023%20L898%2036%20L901%2010%20L907%2037%20L911%2023%20L916%2035%20L919%2018%20L925%2038%20L929%2011%20L934%2037%20L936%2010%20L943%2035%20L944%208%20L952%2035%20L953%2024%20L961%2037%20L963%209%20L970%2035%20L977%208%20L979%2035%20L985%2032%20L988%2034%20L994%2012%20L997%2037%20L1001%2032%20L1006%2037%20L1011%207%20L1015%2036%20L1022%2013%20L1024%2037%20L1026%2018%20L1033%2034%20L1036%2018%20L1042%2036%20L1045%2028%20L1051%2036%20L1059%2017%20L1060%2035%20L1061%209%20L1069%2037%20L1076%2024%20L1078%2037%20L1080%2012%20L1087%2038%20L1095%2021%20L1096%2036%20L1103%2010%20L1105%2037%20L1113%209%20L1114%2035%20L1116%2014%20L1123%2035%20L1132%208%20L1132%2034%20L1135%2034%20L1141%2038%20L1150%2010%20L1150%2035%20L1151%2030%20L1159%2036%20L1161%2019%20L1168%2035%20L1171%2022%20L1177%2034%20L1179%2035%20L1186%2037%20L1193%2022%20L1195%2037%20L1202%2021%20L1204%2036%20L1213%2018%20L1213%2037%20L1220%207%20L1222%2036%20L1224%2012%20L1231%2034%20L1237%2014%20L1240%2036%20L1244%2020%20L1249%2036%20L1251%2032%20L1258%2034%20L1262%2025%20L1267%2035%20L1269%2017%20L1276%2034%20L1284%2036%20L1285%2037%20L1292%2035%20L1294%2035%20L1302%2024%20L1303%2037%20L1312%2036%20L1312%2035%20L1316%2017%20L1321%2034%20L1328%2031%20L1330%2037%20L1338%2029%20L1339%2037%20L1344%2026%20L1348%2035%20L1356%2028%20L1357%2037%20L1362%2016%20L1366%2037%20L1374%2011%20L1375%2037%20L1382%207%20L1384%2035%20L1388%2015%20L1393%2037%20L1401%2031%20L1402%2037%20L1407%2012%20L1411%2037%20L1412%2011%20L1420%2035%20L1421%2030%20L1429%2036%20L1435%2012%20L1438%2037%20L1440%2034%20L1440%2046%20Z%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; }
 .grass-edge.flip { top: -1px; bottom: auto; transform: scaleY(-1); }
+
+/* ==========================================================================
+   Services: scroll-driven mountain journey
+   trail = Lawn Care, lake & aspens = Landscape Maintenance, peaks = Snow Removal
+   ========================================================================== */
+.journey { position: relative; height: 500vh; background: var(--forest-900); }
+.journey-anchor { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.journey-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: var(--white); isolation: isolate; }
+.journey-img {
+  position: absolute; left: 0; top: 0; z-index: -2;
+  width: 1080px; height: 1619px; max-width: none;
+  transform-origin: 0 0; backface-visibility: hidden;
+}
+.journey-shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(12,26,18,.6) 0, rgba(12,26,18,0) 22%),
+    linear-gradient(90deg, rgba(12,26,18,.72) 0, rgba(12,26,18,.3) 42%, rgba(12,26,18,0) 68%),
+    linear-gradient(0deg, rgba(12,26,18,.45) 0, rgba(12,26,18,0) 30%);
+}
+.journey-panel {
+  position: absolute; top: 50%;
+  left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+  width: min(500px, calc(100% - 2 * var(--gutter) - 60px));
+  opacity: 0; visibility: hidden; transform: translateY(-42%);
+  transition: opacity .55s var(--ease), transform .7s var(--ease), visibility .55s;
+}
+.journey-panel.is-active { opacity: 1; visibility: visible; transform: translateY(-50%); }
+.journey-intro { width: min(640px, calc(100% - 2 * var(--gutter) - 60px)); }
+.journey-intro h1 { font-size: clamp(48px, 7.5vw, 100px); margin-top: 14px; text-shadow: 0 4px 30px rgba(12,26,18,.45); }
+.journey-intro .hero-lead { text-shadow: 0 2px 16px rgba(12,26,18,.6); }
+.journey-card {
+  padding: clamp(26px, 3.4vw, 40px); border-radius: var(--radius-lg);
+  background: rgba(19, 40, 28, .58); border: 1px solid rgba(255,255,255,.14);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+}
+.journey-card h2 { font-size: clamp(36px, 4.6vw, 58px); margin: 12px 0 12px; }
+.journey-card > p:not(.eyebrow) { font-size: 19px; color: rgba(255,255,255,.86); }
+.journey-card .svc-tags li { background: rgba(255,255,255,.12); color: var(--white); border: 1px solid rgba(255,255,255,.12); }
+.journey-card .btn { margin-top: 26px; }
+.journey-panel .eyebrow { color: var(--grass); }
+
+/* Trail indicator: a little mower drives up from Lawn Care to Snow Removal */
+.journey-trail { position: absolute; right: var(--gutter); top: 20vh; bottom: 20vh; width: 160px; }
+.trail-line { position: absolute; right: 6px; top: 0; bottom: 0; width: 6px; border-radius: 6px; background: rgba(255,255,255,.2); overflow: hidden; }
+.trail-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  background: repeating-linear-gradient(0deg, var(--grass) 0 10px, var(--grass-600) 10px 20px);
+}
+.trail-stop {
+  position: absolute; right: 0; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 12px; text-decoration: none;
+  font-family: var(--font-display); font-weight: 500; font-size: 14px; color: rgba(255,255,255,.7);
+  text-shadow: 0 1px 8px rgba(0,0,0,.5); transition: color .3s;
+}
+.trail-stop::after {
+  content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--forest-800); border: 3px solid rgba(255,255,255,.6); transition: all .35s var(--ease);
+}
+.trail-stop:hover, .trail-stop.is-current { color: var(--white); }
+.trail-stop.is-reached::after { background: var(--grass); border-color: var(--grass); box-shadow: 0 0 0 6px rgba(123,199,77,.25); }
+.trail-mower {
+  position: absolute; right: -8px; bottom: 0; width: 34px; height: 34px; z-index: 1;
+  transform: translateY(50%); filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); pointer-events: none;
+}
+.trail-mower svg { width: 100%; height: 100%; }
+
+
+@media (max-width: 760px) {
+  .journey-panel, .journey-intro {
+    top: auto; bottom: 22px; left: var(--gutter); width: calc(100% - 2 * var(--gutter) - 34px);
+    transform: translateY(24px);
+  }
+  .journey-panel.is-active { transform: none; }
+  .journey-intro { bottom: 40px; }
+  .journey-card { padding: 22px; }
+  .journey-card > p:not(.eyebrow) { font-size: 16px; }
+  .journey-card .svc-tags { margin-top: 14px; }
+  .journey-card .btn { margin-top: 18px; width: 100%; }
+  .journey-trail { right: 10px; top: 96px; bottom: auto; height: 34vh; width: 24px; }
+  .trail-stop span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .trail-stop::after { width: 16px; height: 16px; }
+  .trail-mower { width: 28px; height: 28px; right: -5px; }
+  .journey-shade {
+    background:
+      linear-gradient(180deg, rgba(12,26,18,.6) 0, rgba(12,26,18,0) 20%),
+      linear-gradient(0deg, rgba(12,26,18,.78) 0, rgba(12,26,18,.2) 45%, rgba(12,26,18,0) 60%);
+  }
+}
+
+/* 3D journey layers: blurred backdrop (seen around the whole photo at the start), WebGL canvas on top */
+.journey-bg {
+  position: absolute; inset: -60px; z-index: -4;
+  background: url("../img/mountain-journey.jpg") center 60% / cover no-repeat;
+  filter: blur(36px) saturate(115%) brightness(.55);
+}
+.journey-gl { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; display: block; }
+.journey.is-3d .journey-img { visibility: hidden; }
+/* Landscape card sits on the right so the lake on the left stays in view */
+@media (min-width: 761px) {
+  .journey-panel[data-stage="2"] { left: auto; right: calc(var(--gutter) + 190px); }
+}
+@media (max-width: 760px) {
+  /* Lawn Care card sits at the top on phones so the meadow below stays visible */
+  .journey-panel[data-stage="1"] { top: 84px; bottom: auto; transform: translateY(-24px); }
+  .journey-panel[data-stage="1"].is-active { transform: none; }
+}
+
+/* Journey flows into the cream section below with the same grass edge as the other page heroes */
+.journey > .grass-edge { z-index: 3; }

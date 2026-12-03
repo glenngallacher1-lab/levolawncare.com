@@ -443,6 +443,216 @@
     window.addEventListener("load", build);
   }
 
+  /* ---------- Services: 3D scroll journey through the mountain photo ---------- */
+  // The photo fills the screen from the start, then the camera flies in to each stop:
+  // meadow (Lawn Care) -> lake & aspens (Landscape Maintenance) -> peaks (Snow Removal).
+  // cx/cy = where the camera looks in the photo (0..1 from top-left), m = zoom as a multiple
+  // of "fills the screen" (1 = just fills it). Tune these if the photo changes.
+  var JOURNEY_KEYS = [
+    { p: 0,   cx: .5,  cy: .45, m: 1.04 },
+    { p: .06, cx: .5,  cy: .45, m: 1.04 },
+    { p: .27, cx: .55, cy: .87, m: 1.25, fy: .72 },  // phones: card at top, meadow below it
+    { p: .54, cx: .3,  cy: .7,  m: 1.3 },
+    { p: .85, cx: .5,  cy: .43, m: 1.22 },
+    { p: 1,   cx: .5,  cy: .42, m: 1.3 }
+  ];
+  var JOURNEY_STAGES = [.12, .4, .68]; // progress where stops 1, 2 and 3 take over
+
+  // Depth of each point in the photo: 0 = far (sky, peaks), 1 = near (meadow at the bottom).
+  // Smooth on purpose, so the 3D warp never tears the photo.
+  var JOURNEY_FRAG =
+    "#version 300 es\n" +
+    "precision highp float;\n" +
+    "in vec2 vScreen; out vec4 outColor;\n" +
+    "uniform sampler2D uTex; uniform vec2 uView; uniform vec2 uImg; uniform vec2 uC;\n" +
+    "uniform float uS; uniform float uD; uniform vec2 uShift;\n" +
+    "float depth(vec2 u){\n" +
+    "  float d = pow(smoothstep(0.46, 1.0, u.y), 1.25);\n" +
+    "  d += 0.06 * smoothstep(0.28, 0.56, u.y);\n" +
+    "  d += 0.16 * smoothstep(0.72, 1.0, u.x) * smoothstep(0.42, 0.6, u.y) * (1.0 - smoothstep(0.72, 0.86, u.y));\n" +
+    "  return clamp(d, 0.0, 1.0);\n" +
+    "}\n" +
+    "void main(){\n" +
+    "  vec2 sp = vec2(vScreen.x, 1.0 - vScreen.y) * uView;\n" +
+    "  vec2 rel = (sp - 0.5 * uView) / (uS * uImg);\n" +
+    "  vec2 u = uC + rel;\n" +
+    "  for (int i = 0; i < 5; i++) { float d = depth(u); u = uC + rel / (1.0 + uD * d) - uShift * d; }\n" +
+    "  vec2 e = min(u, 1.0 - u);\n" +
+    "  float a = smoothstep(0.0, 0.003, min(e.x, e.y));\n" +
+    "  vec4 c = texture(uTex, clamp(u, 0.0, 1.0));\n" +
+    "  outColor = vec4(c.rgb * a, a);\n" +
+    "}\n";
+  var JOURNEY_VERT =
+    "#version 300 es\n" +
+    "in vec2 aPos; out vec2 vScreen;\n" +
+    "void main(){ vScreen = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }\n";
+
+  function journeyGL(canvas, img) {
+    var gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, alpha: true });
+    if (!gl) return null;
+    if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < Math.max(img.naturalWidth, img.naturalHeight)) return null;
+    function sh(type, src) {
+      var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    var prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, JOURNEY_VERT));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, JOURNEY_FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    var u = {};
+    ["uView", "uImg", "uC", "uS", "uD", "uShift"].forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
+    gl.uniform1i(gl.getUniformLocation(prog, "uTex"), 0);
+    gl.clearColor(0, 0, 0, 0);
+    return {
+      draw: function (cam, vw, vh, iw, ih) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = Math.round(vw * dpr), h = Math.round(vh * dpr);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        gl.viewport(0, 0, w, h);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(u.uView, vw, vh);
+        gl.uniform2f(u.uImg, iw, ih);
+        gl.uniform2f(u.uC, cam.cx, cam.cy);
+        gl.uniform1f(u.uS, cam.s);
+        gl.uniform1f(u.uD, cam.dolly);
+        gl.uniform2f(u.uShift, cam.shiftX, cam.shiftY);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    };
+  }
+
+  function initJourney() {
+    var j = document.querySelector("[data-journey]");
+    if (!j) return;
+    var sticky = j.querySelector(".journey-sticky"), img = j.querySelector(".journey-img"), canvas = j.querySelector(".journey-gl");
+    var panels = Array.prototype.slice.call(j.querySelectorAll(".journey-panel"));
+    var stops = Array.prototype.slice.call(j.querySelectorAll(".trail-stop"));
+    var fill = j.querySelector(".trail-fill"), mowerEl = j.querySelector(".trail-mower");
+    mowerEl.innerHTML = MOWER_TOP_SVG;
+    var IW = 2400, IH = 3598, current = 0, target = 0, lastStage = -1, gl3d = null, visible = true;
+    var sway = { x: 0, y: 0, tx: 0, ty: 0 }, fine = window.matchMedia("(pointer: fine)").matches;
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function camera(p, vw, vh) {
+      var contain = Math.min(vw / IW, vh / IH), cover = Math.max(vw / IW, vh / IH);
+      // Phones: zoom in further and frame each stop in the top half, above the service card
+      var phone = vw < 761, zoomMult = phone ? 1.6 : 1, focusY = .5;
+      var sc = function (k) { return k.m === 0 ? contain : cover * k.m * zoomMult; };
+      var k = JOURNEY_KEYS, c = k[k.length - 1], s = sc(c), cx = c.cx, cy = c.cy;
+      if (phone) focusY = c.fy || .32;
+      for (var i = 1; i < k.length; i++) {
+        if (p <= k[i].p) {
+          var a = k[i - 1], b = k[i], t = (p - a.p) / (b.p - a.p || 1);
+          t = t * t * (3 - 2 * t);
+          s = Math.exp(lerp(Math.log(sc(a)), Math.log(sc(b)), t));
+          cx = lerp(a.cx, b.cx, t); cy = lerp(a.cy, b.cy, t);
+          if (phone) focusY = lerp(a.fy || .32, b.fy || .32, t);
+          break;
+        }
+      }
+      // shift the look-at point toward focusY on screen, fading in as the camera zooms
+      var zoomIn = Math.max(0, Math.min(1, Math.log(s / (cover * 1.04)) / Math.log(1.2 * zoomMult)));
+      cy += (.5 - focusY) * vh / (s * IH) * zoomIn;
+      // keep the camera inside the photo once it fills the screen
+      var hw = vw / (2 * s * IW), hh = vh / (2 * s * IH);
+      cx = hw >= .5 ? .5 : Math.min(1 - hw, Math.max(hw, cx));
+      cy = hh >= .5 ? .5 : Math.min(1 - hh, Math.max(hh, cy));
+      return {
+        cx: cx, cy: cy, s: s,
+        dolly: Math.min(.32, 1.1 * (1 - cover * 1.04 / s)), // near ground grows faster as we fly in
+        shiftX: .3 * (cx - .5) + sway.x, shiftY: .3 * (cy - .5) + sway.y  // near ground slides faster
+      };
+    }
+    function trailProgress(p) {
+      if (p <= .27) return 0;
+      if (p <= .54) return (p - .27) / .27 * .5;
+      if (p <= .85) return .5 + (p - .54) / .31 * .5;
+      return 1;
+    }
+    function render(p) {
+      var vw = sticky.clientWidth, vh = sticky.clientHeight, cam = camera(p, vw, vh);
+      if (gl3d) {
+        gl3d.draw(cam, vw, vh, IW, IH);
+      } else {
+        var W = IW * cam.s, H = IH * cam.s;
+        img.style.width = IW + "px"; img.style.height = IH + "px";
+        img.style.transform = "translate3d(" + (vw / 2 - cam.cx * W).toFixed(1) + "px," + (vh / 2 - cam.cy * H).toFixed(1) + "px,0) scale(" + cam.s.toFixed(4) + ")";
+      }
+      var stage = 0;
+      JOURNEY_STAGES.forEach(function (s, i) { if (p >= s) stage = i + 1; });
+      if (stage !== lastStage) {
+        lastStage = stage;
+        panels.forEach(function (el) { el.classList.toggle("is-active", +el.getAttribute("data-stage") === stage); });
+        stops.forEach(function (el) {
+          var n = +el.getAttribute("data-stop");
+          el.classList.toggle("is-reached", stage >= n);
+          el.classList.toggle("is-current", stage === n);
+        });
+      }
+      var q = trailProgress(p) * 100;
+      fill.style.height = q.toFixed(2) + "%";
+      mowerEl.style.bottom = q.toFixed(2) + "%";
+    }
+    function computeTarget() {
+      var r = j.getBoundingClientRect(), range = j.offsetHeight - sticky.clientHeight;
+      target = Math.max(0, Math.min(1, -r.top / range));
+    }
+    function frame(now) {
+      if (!visible) return;
+      current += (target - current) * (reduceMotion ? 1 : .12);
+      if (!reduceMotion && gl3d) {
+        // gentle hand-held drift, plus a little follow when the mouse moves
+        var idleX = Math.sin(now / 2600) * .004, idleY = Math.cos(now / 3400) * .003;
+        sway.x += (sway.tx + idleX - sway.x) * .06;
+        sway.y += (sway.ty + idleY - sway.y) * .06;
+      }
+      render(current);
+      requestAnimationFrame(frame);
+    }
+    function start() {
+      if (img.naturalWidth) { IW = img.naturalWidth; IH = img.naturalHeight; }
+      try { gl3d = canvas ? journeyGL(canvas, img) : null; } catch (e) { gl3d = null; }
+      j.classList.toggle("is-3d", !!gl3d);
+      computeTarget(); current = target; render(current);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (en) {
+          var was = visible; visible = en[0].isIntersecting;
+          if (visible && !was) requestAnimationFrame(frame);
+        }).observe(j);
+      }
+      requestAnimationFrame(frame);
+    }
+    window.addEventListener("scroll", computeTarget, { passive: true });
+    window.addEventListener("resize", function () { computeTarget(); render(current); });
+    window.addEventListener("load", computeTarget);
+    if (fine && !reduceMotion) {
+      window.addEventListener("pointermove", function (e) {
+        sway.tx = (e.clientX / window.innerWidth - .5) * -.012;
+        sway.ty = (e.clientY / window.innerHeight - .5) * -.008;
+      }, { passive: true });
+    }
+    if (img.complete && img.naturalWidth) start(); else img.addEventListener("load", start, { once: true });
+  }
+
   /* ---------- Boot ---------- */
   function boot() {
     initChrome();
@@ -452,6 +662,7 @@
     else markReady();
     initMowReveals();
     initTimeline();
+    initJourney();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
