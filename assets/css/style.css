@@ -226,12 +226,6 @@ p { margin: 0; }
   position: relative; padding: 34px 30px 32px; border-radius: var(--radius-lg);
   background: var(--forest-700); border: 1px solid rgba(255,255,255,.07); overflow: hidden;
 }
-.step::before {
-  counter-increment: step; content: "0" counter(step);
-  font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--grass);
-  display: inline-flex; width: 46px; height: 46px; align-items: center; justify-content: center; border-radius: 50%;
-  border: 1.5px solid rgba(123,199,77,.45); margin-bottom: 22px;
-}
 .step h3 { font-size: 24px; color: var(--white); margin-bottom: 8px; }
 .step p { color: rgba(245,241,230,.72); }
 .step::after { /* mowed stripes peeking in */
@@ -267,7 +261,6 @@ p { margin: 0; }
 .svc:nth-child(even) .svc-media { order: 2; }
 .svc-media { position: relative; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 5 / 4; box-shadow: var(--shadow); }
 .svc-media img { width: 100%; height: 100%; object-fit: cover; }
-.svc-num { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--grass-700); letter-spacing: .12em; }
 .svc h2 { font-size: clamp(38px, 5vw, 62px); margin: 12px 0 16px; }
 .svc p { font-size: 20px; color: var(--ink-2); max-width: 34ch; }
 .svc .btn { margin-top: 28px; }
@@ -441,8 +434,6 @@ html.t-built::after { display: none; }
 .loader-tag { position: absolute; left: 0; right: 0; bottom: max(8vh, 40px); text-align: center; color: var(--cream); opacity: 0; transform: translateY(10px); transition: opacity .6s, transform .6s var(--ease); font-family: var(--font-display); font-size: clamp(18px, 2.4vw, 24px); }
 .loader-tag .accent { font-size: 1.15em; }
 .loader-tag.show { opacity: 1; transform: none; }
-.loader-skip { position: absolute; right: 20px; bottom: 20px; z-index: 6; background: transparent; border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.65); border-radius: 999px; padding: 8px 14px; font: 500 13px var(--font-body); cursor: pointer; }
-.loader-skip:hover { color: #fff; border-color: rgba(255,255,255,.5); }
 
 /* transition wipe */
 .wipe-lawn { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, var(--lawn-a) 0 70px, var(--lawn-b) 70px 140px); will-change: clip-path; display: grid; place-items: center; }

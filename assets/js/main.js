@@ -179,8 +179,7 @@
     overlay.innerHTML =
       '<div class="loader-band"><div class="lawn-cut"><img src="' + LOGO + '" alt=""></div></div>' +
       '<canvas></canvas>' +
-      '<p class="loader-tag">Life’s full. <span class="accent">We’ve got your lawn.</span></p>' +
-      '<button class="loader-skip" type="button">Skip intro</button>';
+      '<p class="loader-tag">Life’s full. <span class="accent">We’ve got your lawn.</span></p>';
     var band = overlay.querySelector(".loader-band");
     var tall = makeTallGrass("lawn-tall");
     band.appendChild(tall);
@@ -202,7 +201,6 @@
       markReady();
       setTimeout(function () { overlay.remove(); root.classList.remove("t-intro"); }, 950);
     }
-    overlay.querySelector(".loader-skip").addEventListener("click", finish);
 
     var tag = overlay.querySelector(".loader-tag");
     var vw = window.innerWidth;
