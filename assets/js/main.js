@@ -445,8 +445,9 @@
 
   /* ---------- 3D scroll journeys (one per page) ---------- */
   // Each page opens on a full-screen photo, then scrolling flies the camera to each stop.
-  // Each journey moves differently: Services climbs the mountain, About drops from the
-  //   sky down to the ground. (Home and Contact use still photos instead.)
+  // Each journey moves differently, always in one straight direction: Services climbs the
+  //   garden path, Home pushes in across the lawn toward the mower, About drops from the sky
+  //   down to the ground. (Contact uses a still photo instead.)
   // keys: cx/cy = where the camera looks in the photo (0..1 from top-left), m = zoom as a
   //   multiple of "just fills the screen", r = camera roll (degrees), rx/ry = 3D tilt
   //   (degrees), ox/oy = orbit parallax (near ground slides sideways/up), fy = on phones,
@@ -471,16 +472,31 @@
       stages: [.12, .4, .68], depth: [.5, 0], phoneZoom: .75,
       fx: { sun: [.9, .04] }
     },
-    // About: drops from the sky over campus down into the flower beds
+    // Home: one steady drone push-in across the lawn toward the mower, at a fixed gentle angle
+    // (no banking back and forth). Same golden-hour effects as Services; the sun sits behind the
+    // tree shadows at the top.
+    home: {
+      keys: [
+        { p: 0,   cx: .5,  cy: .45, m: 1.06, r: -1.5, ry: 3 },
+        { p: .06, cx: .5,  cy: .45, m: 1.06, r: -1.5, ry: 3 },
+        { p: .27, cx: .58, cy: .51, m: 1.35, r: -1.5, ry: 3 },
+        { p: .54, cx: .66, cy: .57, m: 1.7,  r: -1.5, ry: 3 },
+        { p: .85, cx: .74, cy: .64, m: 2.15, r: -1.5, ry: 3, fy: .72 },
+        { p: 1,   cx: .75, cy: .65, m: 2.25, r: -1.5, ry: 3, fy: .72 }
+      ],
+      stages: [.12, .4, .68], depth: [0, 0], phoneZoom: 1,
+      fx: { sun: [.85, -.02] }
+    },
+    // About: a straight drop from the sky over campus down into the flower beds
     about: {
       keys: [
-        { p: 0,   cx: .5,  cy: .2,  m: 1.45, rx: -10 },
-        { p: .05, cx: .5,  cy: .2,  m: 1.45, rx: -10 },
-        { p: .2,  cx: .75, cy: .38, m: 1.5,  rx: -5, oy: -.02 },
-        { p: .42, cx: .4,  cy: .48, m: 1.4,  rx: -2 },
-        { p: .64, cx: .7,  cy: .82, m: 1.4,  rx: 4,  oy: .03 },
-        { p: .86, cx: .35, cy: .88, m: 1.3,  rx: 6,  oy: .04, fy: .72 },
-        { p: 1,   cx: .35, cy: .9,  m: 1.35, rx: 6,  oy: .04, fy: .72 }
+        { p: 0,   cx: .48, cy: .2,  m: 1.45, rx: -10 },
+        { p: .05, cx: .48, cy: .2,  m: 1.45, rx: -10 },
+        { p: .2,  cx: .5,  cy: .36, m: 1.5,  rx: -6, oy: -.01 },
+        { p: .42, cx: .53, cy: .52, m: 1.45, rx: -2 },
+        { p: .64, cx: .56, cy: .72, m: 1.4,  rx: 2,  oy: .02 },
+        { p: .86, cx: .58, cy: .88, m: 1.3,  rx: 6,  oy: .04, fy: .72 },
+        { p: 1,   cx: .58, cy: .9,  m: 1.35, rx: 6,  oy: .04, fy: .72 }
       ],
       stages: [.1, .31, .53, .75], depth: [.62, 0], phoneZoom: 1.2
     }

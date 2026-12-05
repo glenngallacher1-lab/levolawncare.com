@@ -621,9 +621,8 @@ body { background: var(--forest-900); color: var(--cream); }
    ========================================================================== */
 .journey-gl { transform-origin: 50% 50%; will-change: transform; }
 .journey-card { transition: transform .85s var(--ease); }
-/* Home: cards slide in sideways, banking like the drone sweep */
-[data-journey="home"] .journey-card { transform: translateX(-90px) rotate(-2.5deg); }
-[data-journey="home"] .journey-panel--right .journey-card { transform: translateX(90px) rotate(2.5deg); }
+/* Home: cards rise straight up, matching the steady push-in */
+[data-journey="home"] .journey-card { transform: translateY(50px); }
 /* Contact: cards tilt up in 3D, like a page lifting off the table */
 [data-journey="contact"] .journey-card { transform: perspective(900px) rotateX(24deg) translateY(40px); transform-origin: 50% 100%; }
 /* About: cards flip in like turning a page of the story */
@@ -733,5 +732,9 @@ body { background: var(--forest-900); color: var(--cream); }
 @media (max-width: 760px) {
   .sound-toggle { top: 84px; bottom: auto; right: 14px; width: 42px; height: 42px; }
   /* leave room for the speaker button above the top card */
-  .journey[data-journey="services"] .journey-panel--top { top: 136px; }
+  .journey[data-journey="services"] .journey-panel--top,
+  .journey[data-journey="home"] .journey-panel--top { top: 136px; }
 }
+/* Home: keep the green accent headline readable over the bright lawn */
+[data-journey="home"] .journey-intro h1,
+[data-journey="home"] .journey-intro .eyebrow { text-shadow: 0 2px 6px rgba(12,26,18,.55), 0 6px 30px rgba(12,26,18,.65); }

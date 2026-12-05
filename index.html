@@ -46,72 +46,77 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
 </header>
 <main id="main">
 
-  <!-- Home: a still full-screen photo (no 3D or scroll animation), then plain sections.
-       To change the photo, replace assets/img/journey-home.jpg. Current photo: Rémi Müller on Unsplash (unsplash.com/photos/LlHgaeBwYVE), Unsplash License. -->
-  <section class="hero hero--still">
-    <div class="hero-bg"><img src="assets/img/journey-home.jpg" alt="A freshly striped lawn with a groundskeeper pushing a reel mower" fetchpriority="high"></div>
-    <div class="container">
-      <p class="eyebrow rise" style="--i:0">Fort Collins &middot; Loveland &middot; Northern Colorado</p>
-      <h1 class="rise" style="--i:1">Life&rsquo;s full. <span class="accent">We&rsquo;ve got your lawn.</span></h1>
-      <p class="hero-lead rise" style="--i:2">Serving Fort Collins and Loveland, Colorado. Levo Lawn Care aims to simplify your life with high-quality services all year long.</p>
-      <div class="hero-actions rise" style="--i:3">
-        <a class="btn " href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Schedule Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn--ghost" href="services.html">Explore services</a>
-      </div>
-      <ul class="hero-trust rise" style="--i:4">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Locally owned since 2015</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Lawn care &amp; snow removal</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> We reply within 24 hours</li>
-      </ul>
-    </div>
-    <div class="grass-edge to-night"></div>
-  </section>
+  <!-- Home: 3D drone sweep across the lawn, banking left and right (golden-hour look, floating pollen,
+       hover scatter, ambient sound). Camera stops are in JOURNEYS.home in assets/js/main.js.
+       To change the photo, replace assets/img/journey-home.jpg and update width/height below.
+       Photo: Rémi Müller on Unsplash (unsplash.com/photos/LlHgaeBwYVE), Unsplash License. -->
+  <section class="journey" data-journey="home" style="height:500vh" aria-label="A freshly striped lawn with a groundskeeper pushing a reel mower">
+    <span class="journey-anchor" id="what-we-do" style="top:108vh"></span>
+    <span class="journey-anchor" id="reviews" style="top:216vh"></span>
+    <span class="journey-anchor" id="how-it-works" style="top:340vh"></span>
+    <div class="journey-sticky">
+      <div class="journey-bg" aria-hidden="true" style="background-image:url('assets/img/journey-home.jpg')"></div>
+      <img class="journey-img" src="assets/img/journey-home.jpg" alt="A freshly striped lawn with a groundskeeper pushing a reel mower" width="3000" height="2000" fetchpriority="high">
+      <canvas class="journey-gl" aria-hidden="true"></canvas>
+      <div class="journey-shade"></div>
+      <!-- Ambient nature sound (generated in the browser). Starts muted. -->
+      <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Ambient nature sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg>
+      </button>
 
-  <section class="section">
-    <div class="container">
-      <div class="split-head reveal">
-        <div>
+      <div class="journey-panel journey-intro is-active" data-stage="0">
+        <p class="eyebrow rise" style="--i:0">Fort Collins &middot; Loveland &middot; Northern Colorado</p>
+        <h1 class="rise" style="--i:1">Life&rsquo;s full. <span class="accent">We&rsquo;ve got your lawn.</span></h1>
+        <p class="hero-lead rise" style="--i:2">Serving Fort Collins and Loveland, Colorado. Levo Lawn Care aims to simplify your life with high-quality services all year long.</p>
+        <div class="hero-actions rise" style="--i:3">
+          <a class="btn" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Schedule Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--ghost" href="services.html">Explore services</a>
+        </div>
+        <ul class="hero-trust rise" style="--i:4">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Locally owned since 2015</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Lawn care &amp; snow removal</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> We reply within 24 hours</li>
+        </ul>
+      </div>
+
+      <article class="journey-panel" data-stage="1">
+        <div class="journey-card">
           <p class="eyebrow">What we do</p>
           <h2>Let us handle it.</h2>
+          <p>High-quality services all year long, from summer mowing to winter snow removal.</p>
+          <ul class="svc-links">
+            <li><a href="services.html#lawn-care"><span><strong>Lawn Care</strong><small>Mowing, trimming, and fertilization</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="services.html#landscape"><span><strong>Landscape Maintenance</strong><small>Projects that could use a little help</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="services.html#snow-removal"><span><strong>Snow Removal</strong><small>Residential and commercial</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+          </ul>
         </div>
-        <p>High-quality services all year long, from summer mowing to winter snow removal.</p>
-      </div>
-      <ul class="svc-rows">
-        <li class="reveal" style="--i:0"><a href="services.html#lawn-care"><strong>Lawn Care</strong><span>Mowing, trimming, and fertilization</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-        <li class="reveal" style="--i:1"><a href="services.html#landscape"><strong>Landscape Maintenance</strong><span>Got a project that could use a little help? We will give you a quote.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-        <li class="reveal" style="--i:2"><a href="services.html#snow-removal"><strong>Snow Removal</strong><span>Residential and commercial</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-      </ul>
-    </div>
-  </section>
+      </article>
 
-  <section class="section section--quote">
-    <div class="container">
-      <figure class="quote reveal" style="margin:0">
-        <svg class="qmark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 6C6.5 7.4 4.5 10 4.5 13.4V18h5.3v-5.3H7.2c0-1.9 1.1-3.4 3.2-4.4zm9.5 0c-3.1 1.4-5.1 4-5.1 7.4V18h5.3v-5.3h-2.6c0-1.9 1.1-3.4 3.2-4.4z"/></svg>
-        <blockquote>
-          <p>Taking care of our lawn takes up a lot of time &mdash; making sure our grass was mowed &amp; maintained during the busy summer season felt like &lsquo;one more thing&rsquo; we didn&rsquo;t have time for!</p>
-          <p><strong>Mac and his team to the rescue.</strong> They came each week as promised, and mowed our large yard with efficiency and care. It was so nice to simply not worry about it, but know it would be taken care of.</p>
-        </blockquote>
-        <figcaption>&mdash; Levo Lawn Care customer</figcaption>
-      </figure>
-    </div>
-  </section>
+      <article class="journey-panel" data-stage="2">
+        <div class="journey-card">
+          <svg class="qmark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 6C6.5 7.4 4.5 10 4.5 13.4V18h5.3v-5.3H7.2c0-1.9 1.1-3.4 3.2-4.4zm9.5 0c-3.1 1.4-5.1 4-5.1 7.4V18h5.3v-5.3h-2.6c0-1.9 1.1-3.4 3.2-4.4z"/></svg>
+          <blockquote class="journey-quote">
+            <p>Taking care of our lawn takes up a lot of time &mdash; making sure our grass was mowed &amp; maintained during the busy summer season felt like &lsquo;one more thing&rsquo; we didn&rsquo;t have time for!</p>
+            <p><strong>Mac and his team to the rescue.</strong> They came each week as promised, and mowed our large yard with efficiency and care. It was so nice to simply not worry about it, but know it would be taken care of.</p>
+          </blockquote>
+          <p class="quote-by">&mdash; Levo Lawn Care customer</p>
+        </div>
+      </article>
 
-  <section class="section">
-    <div class="container">
-      <div class="split-head reveal">
-        <div>
+      <article class="journey-panel journey-panel--top" data-stage="3">
+        <div class="journey-card">
           <p class="eyebrow">How it works</p>
           <h2>Make the most of your time.</h2>
+          <ul class="journey-steps">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Request a quote</strong>Send a quick request online with your address and what you need.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>We show up as promised</strong>Your lawn gets mowed and maintained on schedule, with efficiency and care.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Simply enjoy your lawn</strong>No more &lsquo;one more thing.&rsquo; Get your weekends back.</span></li>
+          </ul>
+          <a class="btn" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Schedule Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
-        <p>In everything from providing quotes, to billing, to lawn care and snow removal, we make it easy for you.</p>
-      </div>
-      <ol class="plain-steps">
-        <li class="reveal" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><strong>Request a quote</strong><span>Send a quick request online with your address and what you need.</span></li>
-        <li class="reveal" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><strong>We show up as promised</strong><span>Your lawn gets mowed and maintained on schedule, with efficiency and care.</span></li>
-        <li class="reveal" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><strong>Simply enjoy your lawn</strong><span>No more &lsquo;one more thing.&rsquo; Get your weekends back.</span></li>
-      </ol>
+      </article>
     </div>
+    <div class="grass-edge"></div>
   </section>
 
   <section class="section section--closing">
