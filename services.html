@@ -45,18 +45,23 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
   </div>
 </header>
 <main id="main">
-  <!-- Scroll-driven mountain journey: meadow = Lawn Care, lake & aspens = Landscape Maintenance, peaks = Snow Removal.
-       To change the photo, replace assets/img/mountain-journey.jpg (keep the same portrait framing).
-       Photo: Simon Goetz on Unsplash (unsplash.com/photos/dw43Xg715Q4), free to use under the Unsplash License. -->
-  <section class="journey" data-journey aria-label="Our services">
+  <!-- Scroll-driven 3D journey up the photo (golden-hour look, floating pollen, hover scatter, ambient sound): striped lawn = Lawn Care, stone path & landscaping = Landscape
+       Maintenance, snow-capped peaks = Snow Removal. Image generated for Levo with ChatGPT.
+       To change the photo, replace assets/img/services-path.jpg (wide 16:9, same lawn / landscaping / peaks layout)
+       and update width/height below; camera stops are in JOURNEYS.services in assets/js/main.js. -->
+  <section class="journey" data-journey="services" style="height:500vh" aria-label="Our services">
     <span class="journey-anchor" id="lawn-care" style="top:108vh"></span>
     <span class="journey-anchor" id="landscape" style="top:216vh"></span>
     <span class="journey-anchor" id="snow-removal" style="top:340vh"></span>
     <div class="journey-sticky">
-      <div class="journey-bg" aria-hidden="true"></div>
-      <img class="journey-img" src="assets/img/mountain-journey.jpg" alt="A wildflower meadow leading to a lake, aspen groves and the Maroon Bells peaks" width="2400" height="3598" fetchpriority="high">
+      <div class="journey-bg" aria-hidden="true" style="background-image:url('assets/img/services-path.jpg')"></div>
+      <img class="journey-img" src="assets/img/services-path.jpg" alt="A striped green lawn leading to a stone path through landscaped beds, aspens and spruce, with snow-capped mountains beyond" width="2816" height="1584" fetchpriority="high">
       <canvas class="journey-gl" aria-hidden="true"></canvas>
       <div class="journey-shade"></div>
+      <!-- Ambient nature sound (generated in the browser). Starts muted. -->
+      <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Ambient nature sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg>
+      </button>
 
       <div class="journey-panel journey-intro is-active" data-stage="0">
         <p class="eyebrow rise" style="--i:0">Services</p>
@@ -64,7 +69,7 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
         <p class="hero-lead rise" style="--i:2">Levo Lawn Care aims to simplify your life with high-quality services all year long.</p>
       </div>
 
-      <article class="journey-panel" data-stage="1">
+      <article class="journey-panel journey-panel--top" data-stage="1">
         <div class="journey-card">
           <p class="eyebrow">On the ground</p>
           <h2>Lawn Care</h2>
@@ -74,9 +79,9 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
         </div>
       </article>
 
-      <article class="journey-panel" data-stage="2">
+      <article class="journey-panel journey-panel--right" data-stage="2">
         <div class="journey-card">
-          <p class="eyebrow">By the water &amp; aspens</p>
+          <p class="eyebrow">Along the path</p>
           <h2>Landscape Maintenance</h2>
           <p>Got a project that could use a little help? Give us a call and we will give you a quote.</p>
           <a class="btn" href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Get a Quote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -93,19 +98,12 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
         </div>
       </article>
 
-      <nav class="journey-trail" aria-label="Service stops">
-        <div class="trail-line"><div class="trail-fill"></div></div>
-        <div class="trail-mower" aria-hidden="true"></div>
-        <a class="trail-stop" href="#snow-removal" data-stop="3" style="top:0%"><span>Snow Removal</span></a>
-        <a class="trail-stop" href="#landscape" data-stop="2" style="top:50%"><span>Landscape</span></a>
-        <a class="trail-stop" href="#lawn-care" data-stop="1" style="top:100%"><span>Lawn Care</span></a>
-      </nav>
 
     </div>
     <div class="grass-edge"></div>
   </section>
 
-<section class="section">
+<section class="section section--cta">
   <div class="container">
     <div class="cta-band reveal">
       <img src="assets/img/lawn-stripes.jpg" alt="" loading="lazy">

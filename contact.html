@@ -45,54 +45,63 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
   </div>
 </header>
 <main id="main">
-  <section class="hero page-hero" style="padding-bottom:170px">
-    <div class="hero-bg"><img src="assets/img/mowing-path.jpg" alt="" fetchpriority="high"></div>
+
+  <!-- Contact: 4K photo that leans slightly with the mouse (no scroll zoom), then real tools.
+       Photo: Kristian Ranstrom on Unsplash (unsplash.com/photos/oxVbVFIjJq0), Horsetooth Rock, Unsplash License. -->
+  <section class="hero hero--still tilt-hero" data-tilt>
+    <div class="hero-bg tilt-layer"><img src="assets/img/contact-horsetooth-rock.jpg" alt="Horsetooth Rock above Fort Collins on a clear morning" width="3840" height="2560" fetchpriority="high"></div>
     <div class="container">
       <p class="eyebrow rise" style="--i:0">Contact</p>
       <h1 class="rise" style="--i:1">Let us take <span class="accent">care of it.</span></h1>
       <p class="hero-lead rise" style="--i:2">We will contact you within 24 hours.</p>
+      <div class="reach rise" style="--i:3">
+        <a class="reach-btn" href="tel:+19706923742"><span class="reach-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><strong>Call</strong><small>(970) 692-3742</small></span></a>
+        <a class="reach-btn" href="sms:+19706923742?&amp;body=Hi%20Levo%20Lawn%20Care!%20I%27d%20like%20a%20quote%20for%20"><span class="reach-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span><strong>Text</strong><small>(970) 692-3742</small></span></a>
+        <!-- TODO(owner): replace the placeholder email -->
+        <a class="reach-btn" href="mailto:hello@levolawncare.com?subject=Quote%20request"><span class="reach-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span><strong>Email</strong><small>hello@levolawncare.com <span class="placeholder-note" title="Replace before launch">PLACEHOLDER</span></small></span></a>
+      </div>
     </div>
-    <div class="grass-edge"></div>
+    <div class="grass-edge to-night"></div>
   </section>
 
-  <section class="section" style="padding-top:0">
-    <div class="container contact-wrap">
-      <aside class="info-card reveal">
-        <h2>Talk to Levo</h2>
-        <p>Questions about your property, lawn care, or snow removal? Reach out however is easiest for you.</p>
-        <ul class="info-list">
-          <!-- TODO(owner): replace the placeholder email below -->
-          <li><a href="tel:+19706923742"><span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><small>Call or text</small><strong>(970) 692-3742</strong></span></a></li>
-          <li><a href="mailto:hello@levolawncare.com"><span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span><small>Email</small><strong>hello@levolawncare.com</strong><span class="placeholder-note" title="Replace before launch">PLACEHOLDER</span></span></a></li>
-          <li><div><span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span><small>Service area</small><strong>Fort Collins &amp; Loveland, CO</strong></span></div></li>
-          <li><div><span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span><small>Response time</small><strong>Within 24 hours</strong></span></div></li>
+  <section class="section">
+    <div class="container area">
+      <div class="area-copy reveal">
+        <p class="eyebrow">Service area</p>
+        <h2>Proudly serving Fort Collins &amp; Loveland.</h2>
+        <p>Not sure if you&rsquo;re in our area? Send a request anyway and we will let you know within 24 hours.</p>
+        <ul class="area-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> Fort Collins, CO</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> Loveland, CO</li>
         </ul>
-        <div class="next-steps">
-          <h3>What happens next</h3>
-          <ol>
-            <li>Send your request using the form.</li>
-            <li>We contact you within 24 hours with a quote.</li>
-            <li>We get to work, and you get to simply enjoy your lawn.</li>
-          </ol>
-        </div>
-      </aside>
-
-      <div class="form-card reveal" style="--i:1">
-        <div class="form-head">
-          <div>
-            <h2>Request service</h2>
-            <p style="color:var(--ink-2);margin-top:6px">Tell us about your property and what you need.</p>
-          </div>
-          <span class="badge">Replies within 24 hrs</span>
-        </div>
-        <!-- Jobber embedded work request form -->
-        <div id="b0f735d1-7e99-4122-b951-81afe974cc45" class="jobber-host"></div>
-        <link rel="stylesheet" href="https://d3ey4dbjkt2f6s.cloudfront.net/assets/external/work_request_embed.css" media="screen">
-        <script src="https://d3ey4dbjkt2f6s.cloudfront.net/assets/static_link/work_request_embed_snippet.js" clienthub_id="b0f735d1-7e99-4122-b951-81afe974cc45" form_url="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/embedded_work_request_form"></script>
-        <p class="jobber-fallback">Form not loading? <a href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Open the request form in a new tab &rarr;</a></p>
+        <a class="btn" href="#request">Request service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="area-map reveal" style="--i:1">
+        <iframe title="Map of the Levo Lawn Care service area, Fort Collins and Loveland, Colorado" src="https://maps.google.com/maps?ll=40.485,-105.06&amp;z=10&amp;t=m&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       </div>
     </div>
   </section>
+
+<section class="section section--request" id="request">
+  <div class="container">
+    <div class="form-card reveal">
+      <div class="form-head">
+        <div>
+          <p class="eyebrow" style="color:var(--grass-700)">Request service</p>
+          <h2>Tell us about your property.</h2>
+          <p style="color:var(--ink-2);margin-top:6px">Share your address and what you need, and we will take it from there.</p>
+        </div>
+        <span class="badge">Replies within 24 hrs</span>
+      </div>
+      <!-- Jobber embedded work request form -->
+      <div id="b0f735d1-7e99-4122-b951-81afe974cc45" class="jobber-host"></div>
+      <link rel="stylesheet" href="https://d3ey4dbjkt2f6s.cloudfront.net/assets/external/work_request_embed.css" media="screen">
+      <script src="https://d3ey4dbjkt2f6s.cloudfront.net/assets/static_link/work_request_embed_snippet.js" clienthub_id="b0f735d1-7e99-4122-b951-81afe974cc45" form_url="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/embedded_work_request_form"></script>
+      <p class="jobber-fallback">Form not loading? <a href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Open the request form in a new tab &rarr;</a></p>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer class="site-footer">

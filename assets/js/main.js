@@ -443,51 +443,158 @@
     window.addEventListener("load", build);
   }
 
-  /* ---------- Services: 3D scroll journey through the mountain photo ---------- */
-  // The photo fills the screen from the start, then the camera flies in to each stop:
-  // meadow (Lawn Care) -> lake & aspens (Landscape Maintenance) -> peaks (Snow Removal).
-  // cx/cy = where the camera looks in the photo (0..1 from top-left), m = zoom as a multiple
-  // of "fills the screen" (1 = just fills it). Tune these if the photo changes.
-  var JOURNEY_KEYS = [
-    { p: 0,   cx: .5,  cy: .45, m: 1.04 },
-    { p: .06, cx: .5,  cy: .45, m: 1.04 },
-    { p: .27, cx: .55, cy: .87, m: 1.25, fy: .72 },  // phones: card at top, meadow below it
-    { p: .54, cx: .3,  cy: .7,  m: 1.3 },
-    { p: .85, cx: .5,  cy: .43, m: 1.22 },
-    { p: 1,   cx: .5,  cy: .42, m: 1.3 }
-  ];
-  var JOURNEY_STAGES = [.12, .4, .68]; // progress where stops 1, 2 and 3 take over
+  /* ---------- 3D scroll journeys (one per page) ---------- */
+  // Each page opens on a full-screen photo, then scrolling flies the camera to each stop.
+  // Each journey moves differently: Services climbs the mountain, About drops from the
+  //   sky down to the ground. (Home and Contact use still photos instead.)
+  // keys: cx/cy = where the camera looks in the photo (0..1 from top-left), m = zoom as a
+  //   multiple of "just fills the screen", r = camera roll (degrees), rx/ry = 3D tilt
+  //   (degrees), ox/oy = orbit parallax (near ground slides sideways/up), fy = on phones,
+  //   where the stop sits on screen (.72 = lower part, for cards that sit at the top).
+  // stages: scroll progress where each card takes over. depth: [where the near ground starts
+  //   (0..1 from top), extra depth for a hillside on the right]. phoneZoom: extra zoom on
+  //   phones (default 1.6). Tune these if a photo changes.
+  var JOURNEYS = {
+    // Services: climb from the striped lawn (Lawn Care) up the stone path through the landscaping
+    // (Landscape Maintenance) to the snow-capped peaks (Snow Removal). Wide 16:9 photo, so it opens
+    // on the whole scene. fx turns on the golden-hour look, particles, hover scatter and sound;
+    // sun = where the sun glow and rays come from in the photo (0..1 from top-left).
+    services: {
+      keys: [
+        { p: 0,   cx: .5,  cy: .5,  m: 1.02 },
+        { p: .06, cx: .5,  cy: .5,  m: 1.02 },
+        { p: .27, cx: .5,  cy: .9,  m: 1.7,  fy: .72 },
+        { p: .54, cx: .52, cy: .64, m: 1.8 },
+        { p: .85, cx: .5,  cy: .23, m: 1.7 },
+        { p: 1,   cx: .5,  cy: .22, m: 1.75 }
+      ],
+      stages: [.12, .4, .68], depth: [.5, 0], phoneZoom: .75,
+      fx: { sun: [.9, .04] }
+    },
+    // About: drops from the sky over campus down into the flower beds
+    about: {
+      keys: [
+        { p: 0,   cx: .5,  cy: .2,  m: 1.45, rx: -10 },
+        { p: .05, cx: .5,  cy: .2,  m: 1.45, rx: -10 },
+        { p: .2,  cx: .75, cy: .38, m: 1.5,  rx: -5, oy: -.02 },
+        { p: .42, cx: .4,  cy: .48, m: 1.4,  rx: -2 },
+        { p: .64, cx: .7,  cy: .82, m: 1.4,  rx: 4,  oy: .03 },
+        { p: .86, cx: .35, cy: .88, m: 1.3,  rx: 6,  oy: .04, fy: .72 },
+        { p: 1,   cx: .35, cy: .9,  m: 1.35, rx: 6,  oy: .04, fy: .72 }
+      ],
+      stages: [.1, .31, .53, .75], depth: [.62, 0], phoneZoom: 1.2
+    }
+  };
 
-  // Depth of each point in the photo: 0 = far (sky, peaks), 1 = near (meadow at the bottom).
+  // Depth of each point in the photo: 0 = far (sky, peaks), 1 = near (ground at the bottom).
   // Smooth on purpose, so the 3D warp never tears the photo.
+  // With uFx on (Services), the photo also gets a golden-hour grade, glow on bright areas, warm
+  // distance haze, sun rays, a tiny RGB split, film grain and a vignette that tightens with speed.
   var JOURNEY_FRAG =
     "#version 300 es\n" +
     "precision highp float;\n" +
     "in vec2 vScreen; out vec4 outColor;\n" +
     "uniform sampler2D uTex; uniform vec2 uView; uniform vec2 uImg; uniform vec2 uC;\n" +
-    "uniform float uS; uniform float uD; uniform vec2 uShift;\n" +
+    "uniform float uS; uniform float uD; uniform vec2 uShift; uniform float uH0; uniform float uHill; uniform float uRoll;\n" +
+    "uniform float uFx; uniform float uTime; uniform float uSpeed; uniform float uDisp; uniform vec2 uSun;\n" +
     "float depth(vec2 u){\n" +
-    "  float d = pow(smoothstep(0.46, 1.0, u.y), 1.25);\n" +
-    "  d += 0.06 * smoothstep(0.28, 0.56, u.y);\n" +
-    "  d += 0.16 * smoothstep(0.72, 1.0, u.x) * smoothstep(0.42, 0.6, u.y) * (1.0 - smoothstep(0.72, 0.86, u.y));\n" +
+    "  float d = pow(smoothstep(uH0, 1.0, u.y), 1.25);\n" +
+    "  d += 0.06 * smoothstep(uH0 - 0.18, uH0 + 0.1, u.y);\n" +
+    "  d += uHill * smoothstep(0.72, 1.0, u.x) * smoothstep(uH0 - 0.04, uH0 + 0.14, u.y) * (1.0 - smoothstep(uH0 + 0.26, uH0 + 0.4, u.y));\n" +
     "  return clamp(d, 0.0, 1.0);\n" +
     "}\n" +
+    "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n" +
     "void main(){\n" +
     "  vec2 sp = vec2(vScreen.x, 1.0 - vScreen.y) * uView;\n" +
-    "  vec2 rel = (sp - 0.5 * uView) / (uS * uImg);\n" +
+    "  vec2 off = sp - 0.5 * uView;\n" +
+    "  float cr = cos(uRoll), sr = sin(uRoll);\n" +
+    "  off = vec2(cr * off.x - sr * off.y, sr * off.x + cr * off.y);\n" +
+    "  vec2 rel = off / (uS * uImg);\n" +
     "  vec2 u = uC + rel;\n" +
     "  for (int i = 0; i < 5; i++) { float d = depth(u); u = uC + rel / (1.0 + uD * d) - uShift * d; }\n" +
     "  vec2 e = min(u, 1.0 - u);\n" +
     "  float a = smoothstep(0.0, 0.003, min(e.x, e.y));\n" +
-    "  vec4 c = texture(uTex, clamp(u, 0.0, 1.0));\n" +
-    "  outColor = vec4(c.rgb * a, a);\n" +
+    "  vec2 uc = clamp(u, 0.0, 1.0);\n" +
+    "  vec3 c;\n" +
+    "  if (uFx > 0.5) {\n" +
+    "    float d = depth(uc);\n" +
+    "    vec2 ca = (uc - uC) * (0.0035 + uSpeed * 0.012 + uDisp * 0.006);\n" +
+    "    c = vec3(texture(uTex, uc + ca).r, texture(uTex, uc).g, texture(uTex, uc - ca).b);\n" +
+    "    vec3 bl = textureLod(uTex, uc, 4.0).rgb;\n" +
+    "    c += max(bl - 0.55, 0.0) * 0.85;\n" +
+    "    float lum = dot(c, vec3(0.299, 0.587, 0.114));\n" +
+    "    c = mix(c, c * vec3(1.16, 1.0, 0.78), 0.75);\n" +
+    "    c += vec3(0.06, 0.03, 0.0) * (1.0 - lum);\n" +
+    "    vec2 sv = (uc - uSun) * vec2(uImg.x / uImg.y, 1.0);\n" +
+    "    float sd = length(sv), ang = atan(sv.y, sv.x);\n" +
+    "    float rays = pow(0.5 + 0.5 * sin(ang * 18.0 + sin(ang * 7.0 + uTime * 0.15) * 2.0 + uTime * 0.05), 6.0);\n" +
+    "    rays *= (1.0 - smoothstep(0.0, 1.3, sd)) * (1.0 - d);\n" +
+    "    c += vec3(1.0, 0.72, 0.38) * (0.42 * exp(-sd * 2.6) + rays * 0.16);\n" +
+    "    c = mix(c, vec3(1.0, 0.82, 0.6), (1.0 - d) * 0.16 * smoothstep(0.05, 0.42, uc.y));\n" +
+    "    float vl = length((vScreen - 0.5) * vec2(1.0, 1.15));\n" +
+    "    float vig = 1.0 - smoothstep(0.38 - uSpeed * 0.15, 1.05 - uSpeed * 0.4, vl);\n" +
+    "    c *= mix(0.62, 1.0, vig) * (1.0 - uDisp * 0.18);\n" +
+    "    c += (hash(sp * 0.5 + fract(uTime * 3.1) * 91.7) - 0.5) * 0.045;\n" +
+    "  } else {\n" +
+    "    c = texture(uTex, uc).rgb;\n" +
+    "  }\n" +
+    "  outColor = vec4(c * a, a);\n" +
     "}\n";
   var JOURNEY_VERT =
     "#version 300 es\n" +
     "in vec2 aPos; out vec2 vScreen;\n" +
     "void main(){ vScreen = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }\n";
 
-  function journeyGL(canvas, img) {
+  // Floating pollen, dust and lavender petals that live in the photo's 3D space. They bloom from
+  // tiny to full size as the camera flies closer, get pushed away from the mouse and glow near it,
+  // and scatter outward into floating glowing dots when uDisp rises (hovering Get a Quote).
+  var PART_VERT =
+    "#version 300 es\n" +
+    "precision highp float;\n" +
+    "in vec2 aUV; in float aDepth; in float aSeed; in float aType;\n" +
+    "uniform vec2 uView; uniform vec2 uImg; uniform vec2 uC; uniform float uS; uniform float uD; uniform vec2 uShift; uniform float uRoll;\n" +
+    "uniform float uTime; uniform vec2 uMouse; uniform float uDisp; uniform float uDpr; uniform float uZoom; uniform float uScale;\n" +
+    "out float vA; out float vGlow; out float vType;\n" +
+    "void main(){\n" +
+    "  float t = uTime;\n" +
+    "  vec2 u = aUV;\n" +
+    "  u.y = fract(u.y - t * 0.004 * (0.4 + aSeed));\n" +
+    "  u.x += sin(t * 0.35 + aSeed * 40.0) * 0.006;\n" +
+    "  float d = aDepth;\n" +
+    "  vec2 rel = (u - uC + uShift * d) * (1.0 + uD * d);\n" +
+    "  vec2 off = rel * uS * uImg;\n" +
+    "  float cr = cos(uRoll), sr = sin(uRoll);\n" +
+    "  vec2 scr = vec2(cr * off.x + sr * off.y, -sr * off.x + cr * off.y) + 0.5 * uView;\n" +
+    "  vec2 fc = scr - 0.5 * uView;\n" +
+    "  scr += normalize(fc + vec2(0.001)) * uDisp * (80.0 + aSeed * 320.0);\n" +
+    "  scr += vec2(sin(t * 0.9 + aSeed * 20.0), cos(t * 0.7 + aSeed * 13.0)) * uDisp * 26.0;\n" +
+    "  vec2 dm = scr - uMouse; float dist = length(dm);\n" +
+    "  float infl = exp(-dist * dist / (190.0 * 190.0));\n" +
+    "  scr += normalize(dm + vec2(0.001)) * infl * 95.0;\n" +
+    "  vGlow = infl;\n" +
+    "  float approach = uZoom * (1.0 + uD * d);\n" +
+    "  float bloom = clamp((approach - 0.98) * 2.2 + d * 0.35, 0.0, 1.0);\n" +
+    "  float base = mix(3.0, 14.0, d) * (aType > 1.5 ? 1.4 : 1.0);\n" +
+    "  float size = base * (0.25 + 0.75 * bloom) * (1.0 + infl * 1.6 + uDisp * 0.9) * uScale;\n" +
+    "  gl_PointSize = size * uDpr;\n" +
+    "  vA = (0.3 + 0.7 * bloom) * (0.65 + 0.35 * sin(t * 1.7 + aSeed * 31.0));\n" +
+    "  vType = aType;\n" +
+    "  gl_Position = vec4(scr.x / uView.x * 2.0 - 1.0, 1.0 - scr.y / uView.y * 2.0, 0.0, 1.0);\n" +
+    "}\n";
+  var PART_FRAG =
+    "#version 300 es\n" +
+    "precision highp float;\n" +
+    "in float vA; in float vGlow; in float vType; out vec4 outColor; uniform float uDisp;\n" +
+    "void main(){\n" +
+    "  float r = length(gl_PointCoord - 0.5);\n" +
+    "  float soft = pow(1.0 - smoothstep(0.0, 0.5, r), 1.4) + (1.0 - smoothstep(0.0, 0.14, r)) * 0.6;\n" +
+    "  vec3 col = vType < 0.5 ? vec3(1.0, 0.84, 0.48) : (vType < 1.5 ? vec3(1.0, 0.95, 0.86) : vec3(0.78, 0.66, 1.0));\n" +
+    "  col = mix(col, vec3(1.0, 0.97, 0.88), vGlow * 0.6);\n" +
+    "  float a = soft * vA * (1.05 + vGlow * 1.8 + uDisp * 0.8);\n" +
+    "  outColor = vec4(col * a, a);\n" +
+    "}\n";
+
+  function journeyGL(canvas, img, fx) {
     var gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, alpha: true });
     if (!gl) return null;
     if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < Math.max(img.naturalWidth, img.naturalHeight)) return null;
@@ -496,12 +603,25 @@
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       return s;
     }
-    var prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, JOURNEY_VERT));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, JOURNEY_FRAG));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    function program(vs, fs) {
+      var p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+    function uniforms(p, names) {
+      var o = {};
+      names.forEach(function (n) { o[n] = gl.getUniformLocation(p, n); });
+      return o;
+    }
+
+    // photo pass
+    var prog = program(JOURNEY_VERT, JOURNEY_FRAG);
     gl.useProgram(prog);
+    var quadVao = gl.createVertexArray();
+    gl.bindVertexArray(quadVao);
     var buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -509,6 +629,7 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -518,46 +639,183 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     var aniso = gl.getExtension("EXT_texture_filter_anisotropic");
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-    var u = {};
-    ["uView", "uImg", "uC", "uS", "uD", "uShift"].forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
+    var u = uniforms(prog, ["uView", "uImg", "uC", "uS", "uD", "uShift", "uH0", "uHill", "uRoll", "uFx", "uTime", "uSpeed", "uDisp", "uSun"]);
     gl.uniform1i(gl.getUniformLocation(prog, "uTex"), 0);
+    gl.bindVertexArray(null);
+
+    // particle pass (only when this journey has effects)
+    var pProg = null, pVao = null, pu = null, pCount = 0;
+    if (fx) {
+      pProg = program(PART_VERT, PART_FRAG);
+      pu = uniforms(pProg, ["uView", "uImg", "uC", "uS", "uD", "uShift", "uRoll", "uTime", "uMouse", "uDisp", "uDpr", "uZoom", "uScale"]);
+      pCount = window.innerWidth < 761 ? 380 : 900;
+      var data = new Float32Array(pCount * 5);
+      for (var i = 0; i < pCount; i++) {
+        var py = .05 + Math.random() * .95, r = Math.random();
+        var depthV = Math.min(1, Math.max(0, (py - .3) / .7 + (Math.random() - .5) * .35));
+        var type = r < .55 ? 0 : (r < .85 ? 1 : (py > .5 ? 2 : 0)); // pollen, dust, lavender petal
+        data.set([Math.random(), py, depthV, Math.random(), type], i * 5);
+      }
+      pVao = gl.createVertexArray();
+      gl.bindVertexArray(pVao);
+      var pBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      [["aUV", 2, 0], ["aDepth", 1, 2], ["aSeed", 1, 3], ["aType", 1, 4]].forEach(function (a) {
+        var l = gl.getAttribLocation(pProg, a[0]);
+        gl.enableVertexAttribArray(l);
+        gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, 20, a[2] * 4);
+      });
+      gl.bindVertexArray(null);
+    }
     gl.clearColor(0, 0, 0, 0);
+
     return {
-      draw: function (cam, vw, vh, iw, ih) {
+      draw: function (cam, vw, vh, iw, ih, depth, st) {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var w = Math.round(vw * dpr), h = Math.round(vh * dpr);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         gl.viewport(0, 0, w, h);
         gl.clear(gl.COLOR_BUFFER_BIT);
+        var roll = (cam.roll || 0) * Math.PI / 180;
+
+        gl.disable(gl.BLEND);
+        gl.useProgram(prog);
+        gl.bindVertexArray(quadVao);
         gl.uniform2f(u.uView, vw, vh);
         gl.uniform2f(u.uImg, iw, ih);
         gl.uniform2f(u.uC, cam.cx, cam.cy);
         gl.uniform1f(u.uS, cam.s);
         gl.uniform1f(u.uD, cam.dolly);
         gl.uniform2f(u.uShift, cam.shiftX, cam.shiftY);
+        gl.uniform1f(u.uH0, depth[0]);
+        gl.uniform1f(u.uHill, depth[1]);
+        gl.uniform1f(u.uRoll, roll);
+        gl.uniform1f(u.uFx, fx ? 1 : 0);
+        gl.uniform1f(u.uTime, st.time);
+        gl.uniform1f(u.uSpeed, st.speed);
+        gl.uniform1f(u.uDisp, st.disp);
+        gl.uniform2f(u.uSun, fx ? fx.sun[0] : 0, fx ? fx.sun[1] : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        if (pProg) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE); // additive glow
+          gl.useProgram(pProg);
+          gl.bindVertexArray(pVao);
+          gl.uniform2f(pu.uView, vw, vh);
+          gl.uniform2f(pu.uImg, iw, ih);
+          gl.uniform2f(pu.uC, cam.cx, cam.cy);
+          gl.uniform1f(pu.uS, cam.s);
+          gl.uniform1f(pu.uD, cam.dolly);
+          gl.uniform2f(pu.uShift, cam.shiftX, cam.shiftY);
+          gl.uniform1f(pu.uRoll, roll);
+          gl.uniform1f(pu.uTime, st.time);
+          gl.uniform2f(pu.uMouse, st.mx, st.my);
+          gl.uniform1f(pu.uDisp, st.disp);
+          gl.uniform1f(pu.uDpr, dpr);
+          gl.uniform1f(pu.uZoom, cam.s / cam.cover);
+          gl.uniform1f(pu.uScale, Math.max(.6, Math.min(1.4, Math.min(vw, vh) / 900)));
+          gl.drawArrays(gl.POINTS, 0, pCount);
+        }
+        gl.bindVertexArray(null);
       }
+    };
+  }
+
+  /* ---------- Nature ambience (generated in the browser, nothing to license) ---------- */
+  // A soft breeze (filtered brown noise with slow gusts) and occasional birdsong chirps.
+  // Starts muted; the speaker button fades it in and out. muffle(true) runs it through a
+  // low-pass filter, used while hovering Get a Quote.
+  function Ambience() {
+    var ctx = null, master, muffleF, on = false;
+    function init() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0;
+      muffleF = ctx.createBiquadFilter(); muffleF.type = "lowpass"; muffleF.frequency.value = 18000;
+      master.connect(muffleF); muffleF.connect(ctx.destination);
+      var len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) { var wn = Math.random() * 2 - 1; last = (last + .02 * wn) / 1.02; data[i] = last * 3.5; }
+      var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700;
+      var wind = ctx.createGain(); wind.gain.value = .35;
+      src.connect(lp); lp.connect(wind); wind.connect(master); src.start();
+      setInterval(function () {
+        var t = ctx.currentTime;
+        wind.gain.setTargetAtTime(.2 + Math.random() * .35, t, 1.5);
+        lp.frequency.setTargetAtTime(450 + Math.random() * 700, t, 2);
+      }, 2500);
+      (function birds() {
+        setTimeout(function () {
+          if (on) {
+            var t0 = ctx.currentTime + .05, f = 2200 + Math.random() * 1800, n = 2 + Math.floor(Math.random() * 4);
+            for (var k = 0; k < n; k++) chirp(t0 + k * .17, f * (.92 + Math.random() * .16));
+          }
+          birds();
+        }, 1800 + Math.random() * 4500);
+      })();
+      return true;
+    }
+    function chirp(t0, f) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, t0);
+      o.frequency.exponentialRampToValueAtTime(f * 1.35, t0 + .07);
+      o.frequency.exponentialRampToValueAtTime(f * .9, t0 + .12);
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.exponentialRampToValueAtTime(.06, t0 + .015);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + .13);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + .15);
+    }
+    return {
+      toggle: function () {
+        if (!ctx && !init()) return false;
+        if (ctx.state === "suspended") ctx.resume();
+        on = !on;
+        master.gain.setTargetAtTime(on ? .6 : 0, ctx.currentTime, .4);
+        return on;
+      },
+      muffle: function (m) { if (ctx) muffleF.frequency.setTargetAtTime(m ? 500 : 18000, ctx.currentTime, .25); }
     };
   }
 
   function initJourney() {
     var j = document.querySelector("[data-journey]");
     if (!j) return;
+    var cfg = JOURNEYS[j.getAttribute("data-journey")] || JOURNEYS.services;
     var sticky = j.querySelector(".journey-sticky"), img = j.querySelector(".journey-img"), canvas = j.querySelector(".journey-gl");
     var panels = Array.prototype.slice.call(j.querySelectorAll(".journey-panel"));
-    var stops = Array.prototype.slice.call(j.querySelectorAll(".trail-stop"));
-    var fill = j.querySelector(".trail-fill"), mowerEl = j.querySelector(".trail-mower");
-    mowerEl.innerHTML = MOWER_TOP_SVG;
     var IW = 2400, IH = 3598, current = 0, target = 0, lastStage = -1, gl3d = null, visible = true;
     var sway = { x: 0, y: 0, tx: 0, ty: 0 }, fine = window.matchMedia("(pointer: fine)").matches;
+    var fx = cfg.fx && !reduceMotion ? cfg.fx : null;
+    // live effect state: time, scroll speed, hover scatter, mouse position (px inside the journey)
+    var st = { time: 0, speed: 0, disp: 0, hover: 0, mx: -9999, my: -9999 };
+    var look = { x: 0, y: 0 }; // camera tilt toward the mouse (degrees)
 
     function lerp(a, b, t) { return a + (b - a) * t; }
     function camera(p, vw, vh) {
+      // roll (r), tilt (rx, ry) and orbit parallax (ox, oy) for this point in the scroll
+      var k0 = cfg.keys, ex = { r: 0, rx: 0, ry: 0, ox: 0, oy: 0 };
+      for (var e = 1; e < k0.length; e++) {
+        if (p <= k0[e].p || e === k0.length - 1) {
+          var ea = k0[e - 1], eb = k0[e], et = Math.max(0, Math.min(1, (p - ea.p) / (eb.p - ea.p || 1)));
+          et = et * et * (3 - 2 * et);
+          for (var f in ex) ex[f] = lerp(ea[f] || 0, eb[f] || 0, et);
+          break;
+        }
+      }
+      var th = ex.r * Math.PI / 180, ac = Math.abs(Math.cos(th)), as = Math.abs(Math.sin(th));
+      var vw0 = vw, vh0 = vh;
+      vw = vw0 * ac + vh0 * as; vh = vw0 * as + vh0 * ac; // a rolled camera must still cover the screen
       var contain = Math.min(vw / IW, vh / IH), cover = Math.max(vw / IW, vh / IH);
       // Phones: zoom in further and frame each stop in the top half, above the service card
-      var phone = vw < 761, zoomMult = phone ? 1.6 : 1, focusY = .5;
-      var sc = function (k) { return k.m === 0 ? contain : cover * k.m * zoomMult; };
-      var k = JOURNEY_KEYS, c = k[k.length - 1], s = sc(c), cx = c.cx, cy = c.cy;
+      var phone = vw < 761, zoomMult = phone ? (cfg.phoneZoom || 1.6) : 1, focusY = .5;
+      // never zoom out past 'fills the screen' (phones can use a phoneZoom below 1 for wide photos)
+      var sc = function (k) { return k.m === 0 ? contain : Math.max(cover, cover * k.m * zoomMult); };
+      var k = cfg.keys, c = k[k.length - 1], s = sc(c), cx = c.cx, cy = c.cy;
       if (phone) focusY = c.fy || .32;
       for (var i = 1; i < k.length; i++) {
         if (p <= k[i].p) {
@@ -570,47 +828,39 @@
         }
       }
       // shift the look-at point toward focusY on screen, fading in as the camera zooms
-      var zoomIn = Math.max(0, Math.min(1, Math.log(s / (cover * 1.04)) / Math.log(1.2 * zoomMult)));
-      cy += (.5 - focusY) * vh / (s * IH) * zoomIn;
+      var zoomIn = Math.max(0, Math.min(1, Math.log(s / (cover * 1.04)) / Math.log(Math.max(1.15, 1.2 * zoomMult))));
+      cy += (.5 - focusY) * vh0 / (s * IH) * zoomIn;
       // keep the camera inside the photo once it fills the screen
       var hw = vw / (2 * s * IW), hh = vh / (2 * s * IH);
       cx = hw >= .5 ? .5 : Math.min(1 - hw, Math.max(hw, cx));
       cy = hh >= .5 ? .5 : Math.min(1 - hh, Math.max(hh, cy));
       return {
-        cx: cx, cy: cy, s: s,
+        cx: cx, cy: cy, s: s, cover: cover,
         dolly: Math.min(.32, 1.1 * (1 - cover * 1.04 / s)), // near ground grows faster as we fly in
-        shiftX: .3 * (cx - .5) + sway.x, shiftY: .3 * (cy - .5) + sway.y  // near ground slides faster
+        // near ground slides faster; scaled to how much of the photo is on screen so tight phone views stay framed
+        shiftX: .3 * (cx - .5) * Math.min(1, 2 * hw) + ex.ox + sway.x, shiftY: .3 * (cy - .5) * Math.min(1, 2 * hh) + ex.oy + sway.y,
+        roll: ex.r, rx: ex.rx + look.y, ry: ex.ry + look.x
       };
-    }
-    function trailProgress(p) {
-      if (p <= .27) return 0;
-      if (p <= .54) return (p - .27) / .27 * .5;
-      if (p <= .85) return .5 + (p - .54) / .31 * .5;
-      return 1;
     }
     function render(p) {
       var vw = sticky.clientWidth, vh = sticky.clientHeight, cam = camera(p, vw, vh);
       if (gl3d) {
-        gl3d.draw(cam, vw, vh, IW, IH);
+        gl3d.draw(cam, vw, vh, IW, IH, cfg.depth, st);
+        var tilt = Math.abs(cam.rx) + Math.abs(cam.ry);
+        canvas.style.transform = tilt > .01
+          ? "perspective(1400px) rotateX(" + cam.rx.toFixed(2) + "deg) rotateY(" + cam.ry.toFixed(2) + "deg) scale(" + (1 + tilt * .014).toFixed(4) + ")"
+          : "";
       } else {
         var W = IW * cam.s, H = IH * cam.s;
         img.style.width = IW + "px"; img.style.height = IH + "px";
         img.style.transform = "translate3d(" + (vw / 2 - cam.cx * W).toFixed(1) + "px," + (vh / 2 - cam.cy * H).toFixed(1) + "px,0) scale(" + cam.s.toFixed(4) + ")";
       }
       var stage = 0;
-      JOURNEY_STAGES.forEach(function (s, i) { if (p >= s) stage = i + 1; });
+      cfg.stages.forEach(function (s, i) { if (p >= s) stage = i + 1; });
       if (stage !== lastStage) {
         lastStage = stage;
         panels.forEach(function (el) { el.classList.toggle("is-active", +el.getAttribute("data-stage") === stage); });
-        stops.forEach(function (el) {
-          var n = +el.getAttribute("data-stop");
-          el.classList.toggle("is-reached", stage >= n);
-          el.classList.toggle("is-current", stage === n);
-        });
       }
-      var q = trailProgress(p) * 100;
-      fill.style.height = q.toFixed(2) + "%";
-      mowerEl.style.bottom = q.toFixed(2) + "%";
     }
     function computeTarget() {
       var r = j.getBoundingClientRect(), range = j.offsetHeight - sticky.clientHeight;
@@ -618,19 +868,32 @@
     }
     function frame(now) {
       if (!visible) return;
-      current += (target - current) * (reduceMotion ? 1 : .12);
+      st.time = now / 1000;
+      // hovering Get a Quote eases the flight to a stop
+      var ease = reduceMotion ? 1 : (st.hover ? .02 : .12);
+      var step = (target - current) * ease;
+      current += step;
+      if (fx) {
+        st.speed += (Math.min(1, Math.abs(step) * 60) - st.speed) * .08;
+        st.disp += (st.hover - st.disp) * .045;
+      }
       if (!reduceMotion && gl3d) {
-        // gentle hand-held drift, plus a little follow when the mouse moves
-        var idleX = Math.sin(now / 2600) * .004, idleY = Math.cos(now / 3400) * .003;
-        sway.x += (sway.tx + idleX - sway.x) * .06;
-        sway.y += (sway.ty + idleY - sway.y) * .06;
+        // gentle hand-held drift, plus a little follow when the mouse moves (stills while hovering)
+        var calm = 1 - st.disp;
+        var idleX = Math.sin(now / 2600) * .004 * calm, idleY = Math.cos(now / 3400) * .003 * calm;
+        sway.x += (sway.tx * calm + idleX - sway.x) * .06;
+        sway.y += (sway.ty * calm + idleY - sway.y) * .06;
+        if (fx) {
+          look.x += ((st.mx > -9000 ? (st.mx / sticky.clientWidth - .5) * 3 : 0) * calm - look.x) * .05;
+          look.y += ((st.my > -9000 ? -(st.my / sticky.clientHeight - .5) * 2 : 0) * calm - look.y) * .05;
+        }
       }
       render(current);
       requestAnimationFrame(frame);
     }
     function start() {
       if (img.naturalWidth) { IW = img.naturalWidth; IH = img.naturalHeight; }
-      try { gl3d = canvas ? journeyGL(canvas, img) : null; } catch (e) { gl3d = null; }
+      try { gl3d = canvas ? journeyGL(canvas, img, fx) : null; } catch (e) { gl3d = null; }
       j.classList.toggle("is-3d", !!gl3d);
       computeTarget(); current = target; render(current);
       if ("IntersectionObserver" in window) {
@@ -650,7 +913,48 @@
         sway.ty = (e.clientY / window.innerHeight - .5) * -.008;
       }, { passive: true });
     }
+
+    if (cfg.fx) {
+      // mouse pushes the particles and makes them glow
+      sticky.addEventListener("pointermove", function (e) {
+        var r = sticky.getBoundingClientRect();
+        st.mx = e.clientX - r.left; st.my = e.clientY - r.top;
+      }, { passive: true });
+      sticky.addEventListener("pointerleave", function () { st.mx = st.my = -9999; });
+
+      // ambient sound toggle
+      var amb = Ambience(), soundBtn = j.querySelector(".sound-toggle");
+      if (soundBtn) {
+        soundBtn.addEventListener("click", function () {
+          soundBtn.setAttribute("aria-pressed", String(amb.toggle()));
+        });
+      }
+      // hovering Get a Quote: ease to a stop, scatter the particles, muffle the sound
+      j.querySelectorAll(".journey-card .btn").forEach(function (btn) {
+        btn.addEventListener("pointerenter", function () { st.hover = 1; amb.muffle(true); });
+        btn.addEventListener("pointerleave", function () { st.hover = 0; amb.muffle(false); });
+        btn.addEventListener("focus", function () { st.hover = 1; amb.muffle(true); });
+        btn.addEventListener("blur", function () { st.hover = 0; amb.muffle(false); });
+      });
+    }
     if (img.complete && img.naturalWidth) start(); else img.addEventListener("load", start, { once: true });
+  }
+
+  /* ---------- Contact: photo leans gently with the mouse (no scroll zoom) ---------- */
+  function initTilt() {
+    var hero = document.querySelector("[data-tilt]");
+    if (!hero || reduceMotion || !window.matchMedia("(pointer: fine)").matches) return;
+    var layer = hero.querySelector(".tilt-layer"), raf = 0, rx = 0, ry = 0;
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect();
+      ry = ((e.clientX - r.left) / r.width - .5) * 5;   // up to 2.5deg left/right
+      rx = -((e.clientY - r.top) / r.height - .5) * 4;  // up to 2deg up/down
+      if (!raf) raf = requestAnimationFrame(function () {
+        raf = 0;
+        layer.style.transform = "scale(1.08) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+      });
+    });
+    hero.addEventListener("pointerleave", function () { layer.style.transform = ""; });
   }
 
   /* ---------- Boot ---------- */
@@ -663,6 +967,7 @@
     initMowReveals();
     initTimeline();
     initJourney();
+    initTilt();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

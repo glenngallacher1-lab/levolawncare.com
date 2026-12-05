@@ -45,8 +45,11 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
   </div>
 </header>
 <main id="main">
-  <section class="hero">
-    <div class="hero-bg"><img src="assets/img/lawn-stripes.jpg" alt="" fetchpriority="high"></div>
+
+  <!-- Home: a still full-screen photo (no 3D or scroll animation), then plain sections.
+       To change the photo, replace assets/img/journey-home.jpg. Current photo: Rémi Müller on Unsplash (unsplash.com/photos/LlHgaeBwYVE), Unsplash License. -->
+  <section class="hero hero--still">
+    <div class="hero-bg"><img src="assets/img/journey-home.jpg" alt="A freshly striped lawn with a groundskeeper pushing a reel mower" fetchpriority="high"></div>
     <div class="container">
       <p class="eyebrow rise" style="--i:0">Fort Collins &middot; Loveland &middot; Northern Colorado</p>
       <h1 class="rise" style="--i:1">Life&rsquo;s full. <span class="accent">We&rsquo;ve got your lawn.</span></h1>
@@ -61,37 +64,27 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> We reply within 24 hours</li>
       </ul>
     </div>
-    <div class="grass-edge"></div>
+    <div class="grass-edge to-night"></div>
   </section>
 
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <div class="reveal">
-          <p class="eyebrow" style="color:var(--grass-700)">What we do</p>
+      <div class="split-head reveal">
+        <div>
+          <p class="eyebrow">What we do</p>
           <h2>Let us handle it.</h2>
         </div>
-        <p class="reveal" style="--i:1">High-quality services all year long, from summer mowing to winter snow removal. <a href="services.html" style="color:var(--grass-700);font-weight:600">See all services &rarr;</a></p>
+        <p>High-quality services all year long, from summer mowing to winter snow removal.</p>
       </div>
-      <div class="cards">
-        <a class="card reveal" style="--i:0" href="services.html#lawn-care">
-          <div class="card-media"><img src="assets/img/mowing-path.jpg" alt="Freshly mowed stripe through tall grass" loading="lazy"></div>
-          <div class="card-body"><h3>Lawn Care</h3><p>Mowing, trimming, and fertilization</p><span class="card-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-        </a>
-        <a class="card reveal" style="--i:1" href="services.html#snow-removal">
-          <div class="card-media"><img src="assets/img/snow-removal.jpg" alt="Clearing a driveway with a snow blower at sunrise" loading="lazy"></div>
-          <div class="card-body"><h3>Snow Removal</h3><p>Residential and commercial</p><span class="card-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-        </a>
-        <a class="card reveal" style="--i:2" href="services.html#landscape">
-          <div class="card-media"><img src="assets/img/lawn-stripes.jpg" alt="Striped, freshly cut lawn" loading="lazy"></div>
-          <div class="card-body"><h3>Landscape Maintenance</h3><p>Got a project that could use a little help? We will give you a quote.</p><span class="card-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-        </a>
-      </div>
+      <ul class="svc-rows">
+        <li class="reveal" style="--i:0"><a href="services.html#lawn-care"><strong>Lawn Care</strong><span>Mowing, trimming, and fertilization</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li class="reveal" style="--i:1"><a href="services.html#landscape"><strong>Landscape Maintenance</strong><span>Got a project that could use a little help? We will give you a quote.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li class="reveal" style="--i:2"><a href="services.html#snow-removal"><strong>Snow Removal</strong><span>Residential and commercial</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      </ul>
     </div>
-    <div class="grass-edge to-forest"></div>
   </section>
 
-  <section class="section section--forest">
+  <section class="section section--quote">
     <div class="container">
       <figure class="quote reveal" style="margin:0">
         <svg class="qmark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 6C6.5 7.4 4.5 10 4.5 13.4V18h5.3v-5.3H7.2c0-1.9 1.1-3.4 3.2-4.4zm9.5 0c-3.1 1.4-5.1 4-5.1 7.4V18h5.3v-5.3h-2.6c0-1.9 1.1-3.4 3.2-4.4z"/></svg>
@@ -106,36 +99,32 @@ setTimeout(function(){d.classList.add('t-built');},5000);}catch(e){}})();
 
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <div class="reveal">
-          <p class="eyebrow" style="color:var(--grass-700)">How it works</p>
+      <div class="split-head reveal">
+        <div>
+          <p class="eyebrow">How it works</p>
           <h2>Make the most of your time.</h2>
         </div>
-        <p class="reveal" style="--i:1">In everything from providing quotes, to billing, to lawn care and snow removal, we make it easy for you.</p>
+        <p>In everything from providing quotes, to billing, to lawn care and snow removal, we make it easy for you.</p>
       </div>
-      <ol class="steps">
-        <li class="step reveal" style="--i:0"><h3>Request a quote</h3><p>Send a quick request online with your address and what you need.</p></li>
-        <li class="step reveal" style="--i:1"><h3>We show up as promised</h3><p>Your lawn gets mowed and maintained on schedule, with efficiency and care.</p></li>
-        <li class="step reveal" style="--i:2"><h3>Simply enjoy your lawn</h3><p>No more &lsquo;one more thing.&rsquo; Get your weekends back and forget about it.</p></li>
+      <ol class="plain-steps">
+        <li class="reveal" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><strong>Request a quote</strong><span>Send a quick request online with your address and what you need.</span></li>
+        <li class="reveal" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><strong>We show up as promised</strong><span>Your lawn gets mowed and maintained on schedule, with efficiency and care.</span></li>
+        <li class="reveal" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><strong>Simply enjoy your lawn</strong><span>No more &lsquo;one more thing.&rsquo; Get your weekends back.</span></li>
       </ol>
     </div>
   </section>
 
-<section class="section" style="padding-top:0">
-  <div class="container">
-    <div class="cta-band reveal">
-      <img src="assets/img/mowing-path.jpg" alt="" loading="lazy">
-      <div>
-        <h2>Unforgettable lawn care you can forget about.</h2>
-        <p>Get a quote today and we will contact you within 24 hours.</p>
-      </div>
-      <div class="cta-actions">
+  <section class="section section--closing">
+    <div class="container closing reveal">
+      <h2>Unforgettable lawn care <span class="accent">you can forget about.</span></h2>
+      <p>Get a quote today and we will contact you within 24 hours.</p>
+      <div class="hero-actions" style="justify-content:center">
         <a class="btn " href="https://clienthub.getjobber.com/client_hubs/b0f735d1-7e99-4122-b951-81afe974cc45/public/work_request/new?source=social_media" target="_blank" rel="noopener">Schedule Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn--ghost" href="contact.html">Contact us</a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+
 </main>
 
 <footer class="site-footer">
